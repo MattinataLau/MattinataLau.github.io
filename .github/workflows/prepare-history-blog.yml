@@ -1,0 +1,141 @@
+name: Prepare archived blog migration
+on:
+  push:
+    branches: [history-blog-migration-prepare]
+    paths: [.github/workflows/prepare-history-blog.yml]
+
+permissions: {}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 1
+      - name: Validate and stage the migrated site
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          migration_commit=$(python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+          import tempfile
+
+          SOURCE = '5583f1f2a76c3f45d69808f722c24c08f3e0f4d3'
+          PREFIX = '/history-blog'
+          HOST = 'mattinatalau.github.io'
+          SAME_HOST = re.compile(r'^(?:https?:)?//(?:example\.com|mattinatalau\.github\.io)(?=[/?#]|$)(.*)$', re.I)
+          LOCAL_BLOG = re.compile(r'^/(?!/|photoscore(?:[/?#]|$)|history-blog(?:[/?#]|$))')
+          TAG = re.compile(r'''<[A-Za-z][\w:-]*(?:[^<>"']|"[^"]*"|'[^']*')*>''')
+          ATTR = re.compile(r'''(\s+)(href|src|action|poster|data-src|data-original|data-background-image|xlink:href|content|srcset|data-srcset)(\s*=\s*)(["'])(.*?)\4''', re.I | re.S)
+          CONFIG = re.compile(r'(<script\b[^>]*\bclass="next-config"[^>]*\bdata-name="(main|page)"[^>]*>)(.*?)(</script>)', re.S)
+          SEARCH_URL = re.compile(r'(<url>\s*)([^\s<]+)(\s*</url>)')
+          LANDING = b'''<!doctype html>
+          <html lang="en">
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Mattina</title>
+          <main>
+            <h1>Mattina</h1>
+            <ul>
+              <li><a href="/history-blog/">History Blog</a></li>
+              <li><a href="/photoscore/">PhotoScore</a></li>
+            </ul>
+          </main>
+          </html>
+          '''
+
+          def git(*args, data=None, env=None):
+              return subprocess.check_output(['git', *args], input=data, env=env)
+
+          def rewrite_url(url):
+              same_host = SAME_HOST.match(url)
+              path = same_host[1] if same_host else url
+              if same_host and not path.startswith('/'):
+                  path = '/' + path
+              if not LOCAL_BLOG.match(path):
+                  return url
+              return (f'https://{HOST}' if same_host else '') + PREFIX + path
+
+          def rewrite_tag(match):
+              tag = match[0]
+
+              def rewrite_attr(attr):
+                  space, name, equal, quote, value = attr.groups()
+                  if name.lower() == 'content' and not re.match(r'<meta\b', tag, re.I):
+                      return attr[0]
+                  if name.lower().endswith('srcset') and not value.startswith('data:'):
+                      value = re.sub(r'(^|,\s*)([^\s,]+)', lambda entry: entry[1] + rewrite_url(entry[2]), value)
+                  else:
+                      value = rewrite_url(value)
+                  return f'{space}{name}{equal}{quote}{value}{quote}'
+
+              return ATTR.sub(rewrite_attr, tag)
+
+          def rewrite_config(match):
+              opening, kind, original, closing = match.groups()
+              config = json.loads(original)
+              if kind == 'main':
+                  config['hostname'] = HOST
+                  for key in ('root', 'images', 'path'):
+                      config[key] = rewrite_url(config[key])
+              elif config.get('permalink'):
+                  config['permalink'] = rewrite_url(config['permalink'])
+              return opening + json.dumps(config, ensure_ascii=False, separators=(',', ':')) + closing
+
+          def rewrite_document(path, data):
+              markup = TAG.sub(rewrite_tag, data.decode('utf-8'))
+              if path == 'search.xml':
+                  result = SEARCH_URL.sub(lambda match: match[1] + rewrite_url(match[2]) + match[3], markup)
+                  if len(re.findall(r'<url>/history-blog/', result)) != 20:
+                      raise ValueError('The search index should contain 20 migrated articles.')
+              else:
+                  result = CONFIG.sub(rewrite_config, markup)
+                  if '"root":"/history-blog/"' not in result:
+                      raise ValueError(f'Missing history blog root in {path}')
+              return result.encode('utf-8')
+
+          head = git('rev-parse', 'HEAD').decode().strip()
+          if head != SOURCE:
+              raise SystemExit(f'Master changed since the migration was verified: {head}')
+          entries = []
+          rewritten_count = 0
+          for item in git('ls-tree', '-rz', '--full-tree', head).split(b'\0'):
+              if not item:
+                  continue
+              metadata, name = item.split(b'\t', 1)
+              mode, _, oid = metadata.decode().split()
+              path = name.decode('utf-8')
+              destination = path
+              if not path.startswith('photoscore/') and path != '.DS_Store':
+                  destination = 'history-blog/' + path
+                  if path.endswith('.html') or path == 'search.xml':
+                      rewritten = rewrite_document(path, git('cat-file', 'blob', oid))
+                      oid = git('hash-object', '-w', '--stdin', data=rewritten).decode().strip()
+                      rewritten_count += 1
+              entries.append(f'{mode} {oid}\t{destination}\0'.encode())
+          if rewritten_count != 70:
+              raise SystemExit(f'Expected 69 blog pages and a search index, got {rewritten_count} files.')
+          oid = git('hash-object', '-w', '--stdin', data=LANDING).decode().strip()
+          entries.append(f'100644 {oid}\tindex.html\0'.encode())
+          with tempfile.TemporaryDirectory() as scratch:
+              env = {**os.environ, 'GIT_INDEX_FILE': str(Path(scratch) / 'index')}
+              git('read-tree', '--empty', env=env)
+              git('update-index', '-z', '--index-info', data=b''.join(entries), env=env)
+              tree = git('write-tree', env=env).decode().strip()
+          for path in ('photoscore', '.DS_Store'):
+              if git('rev-parse', f'{tree}:{path}') != git('rev-parse', f'{head}:{path}'):
+                  raise SystemExit(f'Unexpected change to {path}.')
+          print(git('commit-tree', tree, '-p', head, '-m', 'Move archived blog to /history-blog/').decode().strip())
+          PY
+          )
+          git push origin "$migration_commit:refs/heads/history-blog-migration"
