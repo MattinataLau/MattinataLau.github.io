@@ -1,15 +1,10 @@
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d', { alpha: false });
 const audio = document.getElementById('audio');
-const expand = document.getElementById('expand');
 const progress = document.getElementById('progress');
 const status = document.getElementById('status');
 const key = 'mattina.miaowu.save';
 let writable = true;
-
-if (document.referrer.startsWith(location.origin + '/history-blog/')) {
-  document.getElementById('back').href = '/history-blog/';
-}
 
 // Browser saves never leave this origin. Preserve an unreadable save instead of replacing it.
 function temporary() {
@@ -41,17 +36,6 @@ function failed(error) {
   document.getElementById('retry').hidden = false;
 }
 document.getElementById('retry').onclick = () => location.reload();
-expand.hidden = !document.fullscreenEnabled;
-expand.onclick = async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen();
-  } catch { expand.hidden = true; }
-};
-document.addEventListener('fullscreenchange', () => {
-  expand.setAttribute('aria-pressed', String(!!document.fullscreenElement));
-  expand.title = document.fullscreenElement ? '退出全屏' : '全屏';
-});
 
 async function start() {
   const { Graphics, Sound, createGame, images } = await import('./game.js');

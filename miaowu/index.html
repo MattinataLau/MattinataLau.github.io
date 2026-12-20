@@ -8,26 +8,16 @@
   <title>喵屋钓客 · Mattina</title>
   <link rel="icon" href="./cat.png" type="image/png">
   <link rel="preload" href="./miaowu.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./play.css">
+  <link rel="stylesheet" href="./play.css?v=2">
   <link rel="modulepreload" href="./game.js">
   <link rel="modulepreload" href="./sprites.js">
-  <script type="module" src="./play.js"></script>
+  <script type="module" src="./play.js?v=2"></script>
 </head>
 <body>
   <canvas id="shore" aria-hidden="true"></canvas>
-  <header>
-    <a id="back" href="/" aria-label="返回博客首页">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 3 12l7 7M4 12h17"/></svg>返回博客
-    </a>
-    <div class="tools">
-      <button id="audio" type="button" aria-label="音效" aria-pressed="true" title="关闭音效">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg>
-      </button>
-      <button id="expand" type="button" aria-label="全屏" aria-pressed="false" title="全屏">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/><path class="on" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg>
-      </button>
-    </div>
-  </header>
+  <button id="audio" type="button" aria-label="音效" aria-pressed="true" title="关闭音效">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg>
+  </button>
   <main aria-label="喵屋钓客">
     <div id="screen">
       <canvas id="game" width="390" height="844" tabindex="0" aria-label="喵屋钓客。轻触或点击开始游戏，点湖面抛竿，再点一下收竿。回家后可拖动家具和拍照。">请用支持 Canvas 的浏览器打开游戏。</canvas>
