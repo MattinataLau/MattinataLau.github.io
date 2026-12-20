@@ -1,0 +1,112 @@
+@font-face {
+  font-family: MiaoPixel;
+  src: url("./miaowu.woff2") format("woff2");
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  --cream: #fff3d6;
+  --ink: #342942;
+  --gap: clamp(16px, 2.1vw, 32px);
+  --top: max(var(--gap), env(safe-area-inset-top));
+  --bottom: max(var(--gap), env(safe-area-inset-bottom));
+  --left: max(var(--gap), env(safe-area-inset-left));
+  --right: max(var(--gap), env(safe-area-inset-right));
+}
+body {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  color: var(--cream);
+  background: #22283e;
+  font: 16px/1.35 MiaoPixel, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+#shore { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+main {
+  position: absolute;
+  inset: var(--top) 0 var(--bottom);
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+#screen {
+  position: relative;
+  width: min(100vw, 44vh);
+  width: min(100cqw, 100cqh * 390 / 844);
+  aspect-ratio: 390 / 844;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #aed2d3;
+  box-shadow: 0 0 0 3px #fdecc1, 0 0 0 7px var(--ink), 0 14px 0 3px #16182d9e, 0 22px 54px #11132b73;
+}
+#game {
+  display: block; width: 100%; height: 100%;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  outline: none;
+}
+#game:focus-visible { outline: 3px solid #ffce62; outline-offset: -3px; }
+#loading {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; gap: 12px;
+  color: var(--ink); padding: 18px; background: linear-gradient(#acd2d6,#f6eed3);
+}
+#loading img { image-rendering: pixelated; }
+[hidden], [aria-pressed="false"] .on, [aria-pressed="true"] .off { display: none !important; }
+header {
+  position: absolute; z-index: 1; top: var(--top); left: var(--left); right: var(--right);
+  display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+}
+.tools { display: flex; gap: 10px; }
+button, a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  background: #202338ba; border: 1px solid #ffedc44a;
+  color: inherit; font: inherit; border-radius: 12px; padding: 0 15px;
+  min-height: 44px; cursor: pointer; pointer-events: auto; text-decoration: none;
+}
+.tools button { width: 44px; padding: 0; }
+svg {
+  width: 20px; height: 20px; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+#retry { background: #ffcc63; border: 2px solid var(--ink); }
+button:focus-visible, a:focus-visible { outline: 2px solid #ffce62; outline-offset: 3px; }
+@media (hover: hover) { header :is(a, button):hover { background: #3c415d; border-color: var(--cream); } }
+#status {
+  position: absolute; z-index: 1; bottom: var(--bottom); left: var(--left);
+  display: flex; gap: 7px; align-items: center; font-size: 14px;
+  text-shadow: 0 1px 4px #141a34; color: #ffefd6de; pointer-events: none;
+}
+#status svg { width: 16px; height: 16px; }
+#status.warn { padding: 6px 9px; border-radius: 6px; background: var(--ink); color: var(--cream); }
+@media (max-aspect-ratio: 4/5), (max-width: 660px) and (orientation: portrait) {
+  :root { --gap: 8px; }
+  header { top: max(1px, env(safe-area-inset-top)); }
+  header a, header button { background: transparent; border: none; padding: 0 7px; }
+  .tools { gap: 2px; }
+  main { inset: calc(46px + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom); }
+  #screen { border-radius: 0; box-shadow: none; }
+  #status:not(.warn) { display: none; }
+  #status.warn { bottom: auto; top: 14%; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  :root { --gap: 9px; }
+  main { inset: 0; }
+  #screen { border-radius: 0; box-shadow: none; }
+  #status:not(.warn) { display: none; }
+  .tools { flex-direction: column; }
+  header { align-items: start; }
+}
+:fullscreen main { inset: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+:fullscreen #screen { border-radius: 0; box-shadow: none; }
+:fullscreen header { top: var(--top); }
+:fullscreen #status:not(.warn) { display: none; }
+@media (max-aspect-ratio: 4/5) {
+  :fullscreen main { top: calc(46px + env(safe-area-inset-top)); }
+  :fullscreen header { top: max(1px, env(safe-area-inset-top)); }
+}
+@media (max-aspect-ratio: 4/5) { #shore { display: none; } }

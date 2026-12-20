@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#22283e">
+  <meta name="description" content="来雾湖钓鱼，布置一间温暖的猫屋，给六只来做客的猫咪拍下 27 个可爱的瞬间。">
+  <title>喵屋钓客 · Mattina</title>
+  <link rel="icon" href="./cat.png" type="image/png">
+  <link rel="preload" href="./miaowu.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./play.css">
+  <link rel="modulepreload" href="./game.js">
+  <link rel="modulepreload" href="./sprites.js">
+  <script type="module" src="./play.js"></script>
+</head>
+<body>
+  <canvas id="shore" aria-hidden="true"></canvas>
+  <header>
+    <a id="back" href="/" aria-label="返回博客首页">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 3 12l7 7M4 12h17"/></svg>返回博客
+    </a>
+    <div class="tools">
+      <button id="audio" type="button" aria-label="音效" aria-pressed="true" title="关闭音效">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg>
+      </button>
+      <button id="expand" type="button" aria-label="全屏" aria-pressed="false" title="全屏">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/><path class="on" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg>
+      </button>
+    </div>
+  </header>
+  <main aria-label="喵屋钓客">
+    <div id="screen">
+      <canvas id="game" width="390" height="844" tabindex="0" aria-label="喵屋钓客。轻触或点击开始游戏，点湖面抛竿，再点一下收竿。回家后可拖动家具和拍照。">请用支持 Canvas 的浏览器打开游戏。</canvas>
+      <div id="loading" role="status">
+        <img src="./cat.png" width="70" height="70" alt="">
+        <span id="message">正在前往雾湖…</span>
+        <button type="button" id="retry" hidden>重新加载</button>
+        <noscript>请启用 JavaScript 以运行游戏。</noscript>
+      </div>
+    </div>
+  </main>
+  <div id="status" role="status">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h12l5 5v13H3V3h1Zm3 0v6h9V3M7 21v-7h10v7"/></svg>
+    <span id="progress">进度保存在此浏览器</span>
+  </div>
+</body>
+</html>

@@ -4,6 +4,15 @@ NexT.boot = {};
 
 NexT.boot.registerEvents = function() {
 
+  // Keep the game link on older, already generated archive and post pages.
+  const menu = document.querySelector('.site-nav .main-menu');
+  if (menu && !menu.querySelector('a[href="/miaowu/"]')) {
+    const link = document.createElement('li');
+    link.className = 'menu-item menu-item-miaowu';
+    link.innerHTML = '<a href="/miaowu/" rel="section" lang="zh-CN"><i class="fa fa-paw fa-fw"></i>喵屋钓客</a>';
+    menu.insertBefore(link, menu.querySelector('.menu-item-search'));
+  }
+
   NexT.utils.registerScrollPercent();
   NexT.utils.registerCanIUseTag();
 
